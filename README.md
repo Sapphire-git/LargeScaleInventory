@@ -4,11 +4,11 @@
 
 How many units of one product are available in each warehouse when a transfer is delivered twice and a sale arrives a day late? This project is building an offline, local-mode PySpark pipeline for a fictional retailer. All data is synthetic.
 
-[Project status](docs/STATUS.md) · [Teaching notebook](notebooks/FINAL_HANDOFF.ipynb) · [Test evidence](reports/run-001.md) · [Roadmap](docs/ROADMAP.md)
+[Project status](docs/STATUS.md) · [Teaching notebook](notebooks/FINAL_HANDOFF.ipynb) · [Source generation](docs/SOURCES.md) · [Test evidence](reports/run-002.md) · [Roadmap](docs/ROADMAP.md)
 
 ## Reproduce the first result
 
-From the project root with Python 3.12, run the independent accounting check, then the complete current Python suite. Neither requires Spark or network access.
+From the project root with Python 3.12, run the independent accounting check, then the standard-library suite. Neither requires Spark or network access.
 
 ```sh
 python -m unittest discover -s tests -p "test_acceptance.py" -v
@@ -21,7 +21,21 @@ python -m unittest discover -s tests -v
 | Replay transfer T1 | (5, 2) | (5, 3) |
 | Late day 1 sale of 1 at A | (4, 2) | (4, 3) |
 
-The independent ledger checks manual answers. The tiny generator produces events in memory. Spark execution, pipeline correctness and scale remain unverified.
+These are independent ledger answers. The Spark generator reproduces the source arrivals. Daily Spark balances and recovery are still under development.
+
+## Run the local Spark source
+
+After [installing the pinned environment](docs/SETUP.md), run from the repository root. The source previews print counts and write no datasets.
+
+```sh
+python scripts/check_env.py --spark
+python scripts/generate.py
+python scripts/generate.py --profile small --seed 20261217
+python -m unittest discover -s tests/spark -v
+python scripts/check_notebook.py --embedded
+```
+
+The small profile produced 10,000 occurrences, 9,980 distinct event IDs and 160 product-site policies. Of the repeated IDs, 10 were exact business replays and 10 had conflicting quantities. The distinction determines which records can affect stock. See [the source contract](docs/SOURCES.md) for expected downstream classifications and optional local JSON export. The [run report](reports/run-002.md) distinguishes source counts from end-to-end evidence.
 
 ## Target flow
 

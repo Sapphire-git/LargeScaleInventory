@@ -49,3 +49,11 @@ On a cluster, distribute partitioned reads and shuffle work, measure executor me
 ## 04 · Protect the shared branch
 
 Read main, history, status and latest log first. Stop on COMPLETE, a duplicate slot or an active writer. Build on the observed parent. Check main before publishing each change and use a non-forced expected-head update. If it changes, stop and reconcile the new work. If a checkpoint disappears, inspect history and the last verified tree, compare files and rerun tests before proposing an additive repair. Never reset shared history.
+
+## 05 · Generate stable occurrences before ingestion
+
+A business event and a source occurrence have different keys. Generate non-tiny rows from a bounded Spark range. Each logical ID supplies deterministic hash inputs for the product, site, route, time, channel and quantity. Deliberately reuse IDs in selected positions to exercise duplicate and conflict handling. Compare the complete business payload in Silver. A generation hash is neither a business key nor an integrity check.
+
+Use JSON lines for raw delivery to preserve a human-readable source, including null fields. Consumers need a completed manifest. Once a writer owns a new directory it writes all six tables and checks counts, then renames the readiness marker locally. Reject an existing directory even if incomplete. This protects the source while leaving the Bronze identity and replay policy to a separate step. Readers must not depend on Spark part names or row order.
+
+A full product-by-site cross join is safe for these bounded synthetic assortments (at most 16,000 keys). Use a curated product-site relationship for a sparse or changing real assortment. Source sizing guards do not cover a long reporting calendar or repeated shuffles.

@@ -21,3 +21,17 @@ Started immediately under the manual exception. Both daily slots remain separate
 ### Continue
 
 Phase 2 check 05 is open. Retry with locally available pinned packages. Continue check 07 on deterministic source profiles, dimensions and controlled defects. The [status](STATUS.md) lists remaining gates. Study event date versus arrival date and why deduplication must preserve both legs before attempting incremental processing.
+
+## 002 · 17 December 2026 · evening IST
+
+Resumed main at [12705ab58](https://github.com/Sapphire-git/LargeScaleInventory/commit/12705ab5846f10401b3461c8b10d2a19fd16c88a) at 18:59:11 IST after a fresh 19 min 11 s delay. Only run 001 (manual) was recorded. Verified branch, history, status, decisions, no recorded active writer, no open PR and no duplicate evening entry. The hosted directory was initially empty of project files. Git HTTPS certificate validation failed. Used the connected GitHub API, checked all 22 original blob hashes and reconstructed the local tree. Reviewed local commits are mapped below to their authoritative GitHub IDs. Recheck main before each change and use one expected-head fast-forward for the chain.
+
+| Check | GitHub commit | Open from the repository root | Validation | Notebook |
+|---|---|---|---|---|
+| 05 | [22e3cddd9](https://github.com/Sapphire-git/LargeScaleInventory/commit/22e3cddd9c358affbb1c3ad7071402d057a17aad) | requirements-linux-py312.lock, scripts/check_notebook.py, docs/SETUP.md | scripts/check_env.py --spark, embedded nbclient | 3 · Runtime |
+| 07 | [e8e76a997](https://github.com/Sapphire-git/LargeScaleInventory/commit/e8e76a99775b2b1fd4c4673b5aee0d6b391eb150) | src/inventory/profiles.py, src/inventory/catalog.py | tests/test_profiles.py, tests/spark/test_catalog.py | 5 · Policies |
+| 07 | [e4e809efb](https://github.com/Sapphire-git/LargeScaleInventory/commit/e4e809efb6cb9cbf8acce3b5960c70d2b5e99c46) | src/inventory/generator.py, src/inventory/delivery.py, scripts/generate.py | tests/spark/test_generator.py | 6 · Events and delivery |
+
+**Result** · Added checks 05 and 07 to the five previously verified. Installed from a local wheel directory into a new environment. Passed SQL/Parquet, 14 standard-library tests and 10 Spark tests. Counted all profiles including the two explicit scale checks. Exported tiny and small only into disposable directories. The notebook passed nbformat and all seven executable cells using a new embedded IPython kernel. External Jupyter socket startup failed. See [commands, warnings and evidence](../reports/run-002.md).
+
+**Next** · Implement and test check 08. Keep business deduplication out of Bronze. Study why the six tiny occurrences represent five event IDs and why a replay of one whole batch is different from the same movement arriving in another batch.

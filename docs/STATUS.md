@@ -1,6 +1,6 @@
 # IN PROGRESS · 17 December 2026
 
-Run 001 is the additional manual session. **5 of 20 checks verified (25% by count)** in the [roadmap](ROADMAP.md). Check weights do not predict effort. Phase 1 is verified. Phase 2 is the first unfinished phase. Only the independent tiny generator from Phase 3 has also been checked.
+Run 002 · **7 of 20 acceptance checks verified (35% by count)** in the [roadmap](ROADMAP.md). The figure measures checks, not elapsed effort. Phases 1–3 have passed their checks. Phase 4, immutable Bronze ingestion, is next.
 
 | Check | Evidence |
 |---|---|
@@ -8,10 +8,12 @@ Run 001 is the additional manual session. **5 of 20 checks verified (25% by coun
 | 02 | Reviewed the [architecture and event flow](DECISIONS.md), dictionary, source-to-target rules and paired transfer trace. |
 | 03 | Independent ledger passed all 5 tests. |
 | 04 | Isolated Python preflight, project layout, ignored paths and configuration tests passed. |
+| 05 | A fresh Linux Python 3.12 environment installed 39 locked packages from local wheels. Spark 4.0.1 returned 5 through SQL and Parquet. |
 | 06 | Repeatability, UTC, replay identity and three arrival checkpoints passed for the tiny generator. |
+| 07 | All five source sizes passed aggregate checks. Tested dimensions, policies, event types, seed, skew, defects, partition independence, capacity guards and safe JSON delivery. |
 
-[Commands and actual results](../reports/run-001.md) · [Implementation commits](RUN_LOG.md) · [Teaching notebook](../notebooks/FINAL_HANDOFF.ipynb)
+[Run 002 evidence](../reports/run-002.md) · [Implementation commits](RUN_LOG.md) · [Teaching notebook](../notebooks/FINAL_HANDOFF.ipynb) · [Source contract](SOURCES.md)
 
-**Open** · Check 05 and checks 07–20. The hosted environment lacks PySpark, Py4J and notebook dependencies. No Spark validation, full pipeline, performance evidence or release certification yet.
+**Open** · Checks 08–20. The current notebook passed nbformat and a fresh embedded kernel. The hosted environment blocked external Jupyter socket startup. No full pipeline, Silver reconciliation, Spark balances, recovery, performance comparison or release rehearsal has passed yet.
 
-**Resume** · Check main and recent history first. Retry the isolated local install and SQL/Parquet smoke if dependencies are available. Continue the deterministic dimensions, thresholds, defects and bounded size profiles independently. Keep the five manual tests unchanged as an independent reference. Confirm actual Spark results separately.
+**Resume** · Verify main, run log and available packages. Follow [setup](SETUP.md) in a fresh workspace. Start check 08 with the ready tiny JSON delivery. Preserve each original line with explicit schema, occurrence key, source path, batch digest, load metadata and counts. Prove identical replay is a no-op, changed content under an existing ID fails, and incomplete deliveries are rejected. Trace T1 across its two distinct batches before implementing Silver deduplication.
