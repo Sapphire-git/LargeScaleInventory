@@ -1,0 +1,6 @@
+# Target environment for validation on CPython 3.12 and OpenJDK 21.
+pyspark==4.0.1
+py4j==0.10.9.9
+nbformat==5.10.4
+nbclient==0.10.2
+ipykernel==6.29.5

@@ -1,0 +1,5 @@
+{
+  "master": "local[2]",
+  "timezone": "UTC",
+  "shuffle_partitions": 4
+}
