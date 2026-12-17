@@ -1,34 +1,50 @@
 # Local setup
 
-From the repository root use CPython 3.12 with venv. The standard-library tests require no downloads. For Spark, target OpenJDK 21 with java on PATH and JAVA_HOME set to its installation directory. The exact direct pins in requirements.txt are candidates pending a clean full installation. The local smoke uses a throwaway directory, loopback networking, UTC and two worker threads. It does not validate the inventory pipeline.
+Use CPython 3.12, Git and OpenJDK 21. Put java on PATH and point JAVA_HOME at the JDK. Start at the repository root. Use a new virtual environment. Linux x86_64 is the tested target. Windows and macOS commands are provided for adaptation and have not been run here.
 
-## Linux or macOS
+## Prepare packages once
+
+On a machine with package access and matching platform, CPU and Python, build a wheel directory. Building the PySpark wheel can require several GiB of temporary space. Keep packages and environments out of Git. Transfer the wheel directory locally if needed.
+
+Linux x86_64 with Python 3.12 uses the full resolved dependency list.
+
+```sh
+python3.12 -m venv .venv-build
+.venv-build/bin/python -m pip wheel --wheel-dir wheelhouse -r requirements-linux-py312.lock
+```
+
+On macOS use the same commands with requirements.txt for platform-specific resolution. On PowerShell use
+
+```powershell
+py -3.12 -m venv .venv-build
+.\.venv-build\Scripts\python.exe -m pip wheel --wheel-dir wheelhouse -r requirements.txt
+```
+
+## Install and run offline
+
+On Linux use the commands below. On macOS replace the lock filename with requirements.txt.
 
 ```sh
 python3.12 -m venv .venv
 . .venv/bin/activate
-python scripts/check_env.py
+python -m pip install --no-index --find-links wheelhouse -r requirements-linux-py312.lock
+python -m pip check
+python -m ipykernel install --sys-prefix --name python3
+python scripts/check_env.py --spark
 python -m unittest discover -s tests -v
+python scripts/check_notebook.py
 ```
 
-## Windows PowerShell
+On Windows PowerShell activate the matching environment, then use the same commands starting at pip check. If activation is disabled, substitute the environment's python.exe for python throughout.
 
 ```powershell
 py -3.12 -m venv .venv
-.\\.venv\\Scripts\\python.exe scripts/check_env.py
-.\\.venv\\Scripts\\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\Activate.ps1
+python -m pip install --no-index --find-links wheelhouse -r requirements.txt
 ```
 
-## Spark and teaching dependencies
+The standard-library suite and preflight without --spark also work before installing dependencies. The Spark smoke uses a temporary directory, loopback, two threads and UTC. It expects a SQL and Parquet round trip with closing=5. The notebook check copies tracked working files into a temporary directory, validates the sole notebook, verifies kernel identity and executes it without saving outputs. It tests only the lessons implemented so far.
 
-Use a compatible local wheel directory with all transitive dependencies. Replace WHEELHOUSE with its path. In PowerShell substitute .\\.venv\\Scripts\\python.exe for python if the environment is inactive.
+For a missing wheel, rebuild the wheel directory on a matching platform with the full dependency list. For gateway errors check java -version and JAVA_HOME in the same terminal and retry from a fresh process. If Jupyter chooses a different interpreter, activate the intended venv, inspect python -m jupyter kernelspec list and register the kernel in that environment again. Check memory, free disk and CPU before increasing volume.
 
-```sh
-python -m pip install --no-index --find-links WHEELHOUSE -r requirements.txt
-python -m pip check
-python scripts/check_env.py --spark
-```
-
-Expect the smoke to print PASS with closing=5. If a wheel is missing, locate a compatible full wheel set before retrying. A source archive alone may require build dependencies. On Java errors check java -version and JAVA_HOME in the same terminal. Restart from a clean process with no existing Spark session. Keep the project on local storage and check available RAM, CPU and disk before increasing size. No scale run is enabled by default.
-
-For offline wheel preparation on an already equipped build machine with an approved package source, the setup command is `python -m pip wheel --wheel-dir WHEELHOUSE -r requirements.txt`. Match OS, CPU and interpreter to the target. This preparation was not run in the hosted session. Do not commit packages.
+If the environment prevents Jupyter from binding sockets, launch a new process with `python scripts/check_notebook.py --embedded`. This starts a fresh in-process IPython kernel and uses nbclient to run each cell. It needs no registered kernel or TCP listener. It checks exceptions and execution counts. It does not validate external kernel startup or output rendering. Apply a process timeout when automating it because an embedded kernel cannot interrupt a blocked cell. The hosted Linux check used this mode.
