@@ -35,3 +35,16 @@ Resumed main at [12705ab58](https://github.com/Sapphire-git/LargeScaleInventory/
 **Result** · Added checks 05 and 07 to the five previously verified. Installed from a local wheel directory into a new environment. Passed SQL/Parquet, 14 standard-library tests and 10 Spark tests. Counted all profiles including the two explicit scale checks. Exported tiny and small only into disposable directories. The notebook passed nbformat and all seven executable cells using a new embedded IPython kernel. External Jupyter socket startup failed. See [commands, warnings and evidence](../reports/run-002.md).
 
 **Next** · Implement and test check 08. Keep business deduplication out of Bronze. Study why the six tiny occurrences represent five event IDs and why a replay of one whole batch is different from the same movement arriving in another batch.
+
+### 002 · Additional manual Spark verification · 17 December 2026
+
+This manual check started on 12705ab58. Before any publication the main-head guard detected the completed evening update at [7cd992898](https://github.com/Sapphire-git/LargeScaleInventory/commit/7cd9928983629d86b116b463a1c77edd3734352a). Preserved all four commits and integrated this work on that checkpoint. The manual verification extends the same numbered report. Neither daily slot is consumed by the manual check.
+
+| Check | GitHub commit | Open from the repository root | Validation | Notebook |
+|---|---|---|---|---|
+| 05 | [4a042ee64](https://github.com/Sapphire-git/LargeScaleInventory/commit/4a042ee64f29dd85f10119881b2f841c63f459a7) | scripts/wheels.py, docs/SETUP.md | tests/test_wheels.py, offline smoke | 3 · Runtime |
+| 12 (fixture only) | [cd7fe4df5](https://github.com/Sapphire-git/LargeScaleInventory/commit/cd7fe4df5d4d4783af74c05e1e9cfc59c4fa368e) | src/inventory/tiny_check.py, sql/tiny_checkpoints.sql | tests/spark/test_tiny_closes.py | 7 · Spark balances |
+
+**Results** · 39 locked packages installed offline in a new environment, exact freeze match, clean pip check, SQL/Parquet smoke passed. All 17 Python and 11 Spark tests passed. The new query reproduced both days at three checkpoints. The teaching guide passed nbformat and eight cells in a fresh embedded kernel. Read [commands, durations and limitations](../reports/run-002.md). The progress commit updates this history, status, README, evidence and notebook.
+
+**Next** · Check 08, immutable Bronze ingestion. Keep all six arrivals for audit. Study why replay changes the count of arrivals but leaves the balance unchanged. Check 12 still requires durable incremental processing and full-rebuild equivalence.

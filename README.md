@@ -21,7 +21,7 @@ python -m unittest discover -s tests -v
 | Replay transfer T1 | (5, 2) | (5, 3) |
 | Late day 1 sale of 1 at A | (4, 2) | (4, 3) |
 
-These are independent ledger answers. The Spark generator reproduces the source arrivals. Daily Spark balances and recovery are still under development.
+The [tiny Spark SQL check](sql/tiny_checkpoints.sql) matched all 12 warehouse-day balances to the independent Python ledger. It computes three snapshots from the fixed six arrivals. Durable incremental processing and recovery remain under development.
 
 ## Run the local Spark source
 
@@ -29,6 +29,7 @@ After [installing the pinned environment](docs/SETUP.md), run from the repositor
 
 ```sh
 python scripts/check_env.py --spark
+python -m unittest discover -s tests/spark -p "test_tiny_closes.py" -v
 python scripts/generate.py
 python scripts/generate.py --profile small --seed 20261217
 python -m unittest discover -s tests/spark -v
