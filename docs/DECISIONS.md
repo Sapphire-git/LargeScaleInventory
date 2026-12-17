@@ -1,0 +1,51 @@
+# Architecture decisions
+
+Design for local execution. The diagrams show the target system. Consult the run log for implemented parts.
+
+## 01 · Separate source evidence from accounting
+
+```mermaid
+flowchart TD
+    G["Seeded synthetic sources"] --> B["Bronze · immutable local batches"]
+    B --> S["Silver · validate events"]
+    D["Unique dimensions and policies"] --> S
+    S --> Q["Duplicates and quarantine"]
+    S --> L["Signed movement legs"]
+    L --> A["Gold · daily balances"]
+    D --> A
+    A --> V["Reconcile staged version"]
+    V --> P["Publish local version pointer"]
+    P --> R["Spark SQL and teaching notebook"]
+```
+
+Keep original records for audit. Prefer typed Parquet for repeated analytical reads and Spark SQL for transparent aggregation. A single overwritten CSV would erase evidence needed for replay. Bound the day grid to eligible pairs to control growth. Restrict local Spark to small worker counts and keep credentials out of configuration.
+
+## 02 · Resolve event identity before expanding transfers
+
+```mermaid
+flowchart TD
+    I["Incoming batch"] --> H{"Known batch ID?"}
+    H -->|yes| C["Verify digest · skip match or reject change"]
+    H -->|no| V["Validate shape and keys"]
+    V -->|invalid| Q["Quarantine with reason"]
+    V -->|valid| E["Compare business payload by event ID"]
+    E -->|identical repeat| U["Count duplicate"]
+    E -->|conflict| Q
+    E -->|unique| M["Create all legs together"]
+    M --> F["Recompute from earliest affected event day"]
+    F --> T["Check counts, transfers and daily balances"]
+```
+
+Use a globally unique event_id. Compare normalized business fields including event time but excluding ingestion time and batch metadata. For valid rows with identical payloads retain the earliest ingestion, breaking ties by batch ID and row position. If multiple valid payloads share one ID, quarantine the entire conflicting group and reverse previously accepted effects by rebuilding affected history. Reclassify previous duplicates too. Invalid source rows are rejected before this comparison. Retain all batches for repeatable decisions. A simple last-write-wins rule would let an accidental change silently alter stock.
+
+A transfer of two units moves through Bronze as one record. Silver emits (A, −2) and (B, +2). Gold subtracts two at A and adds two at B on the same UTC day. Deduplicating by ID after expansion could discard one side.
+
+## 03 · Publish only consistent snapshots
+
+Use one writer, an immutable batch ledger and a staging directory on the same local filesystem as the published versions. Validate before replacing a small current pointer atomically where supported. Retain the prior pointer target for rollback. Fail closed if safe replacement is unavailable. Avoid in-place multi-file updates. Budget space for both versions and abandoned staging data.
+
+On a cluster, distribute partitioned reads and shuffle work, measure executor memory and skew, coordinate writers and use transactional table snapshots or a catalog with concurrency control. Local rename semantics cannot be assumed on distributed object stores. These are design differences, not deployed services.
+
+## 04 · Protect the shared branch
+
+Read main, history, status and latest log first. Stop on COMPLETE, a duplicate slot or an active writer. Build on the observed parent. Check main before publishing each change and use a non-forced expected-head update. If it changes, stop and reconcile the new work. If a checkpoint disappears, inspect history and the last verified tree, compare files and rerun tests before proposing an additive repair. Never reset shared history.
