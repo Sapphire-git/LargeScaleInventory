@@ -57,3 +57,9 @@ A business event and a source occurrence have different keys. Generate non-tiny 
 Use JSON lines for raw delivery to preserve a human-readable source, including null fields. Consumers need a completed manifest. Once a writer owns a new directory it writes all six tables and checks counts, then renames the readiness marker locally. Reject an existing directory even if incomplete. This protects the source while leaving the Bronze identity and replay policy to a separate step. Readers must not depend on Spark part names or row order.
 
 A full product-by-site cross join is safe for these bounded synthetic assortments (at most 16,000 keys). Use a curated product-site relationship for a sparse or changing real assortment. Source sizing guards do not cover a long reporting calendar or repeated shuffles.
+
+## 06 · Keep delivery identity separate from event identity
+
+The generator publishes a complete bundle. Land the six source tables together, retain separate batch digests and expose one audited directory by local rename. Repackaging identical JSON lines into different parts does not create a new delivery. A changed line under the same key stops ingestion. Requiring the full bundle keeps the tiny example consistent across dimensions and events. Incremental consumers must apply individual event batches in order. A future stream of independent deliveries will need a shared batch registry across bundles.
+
+Use disk-backed Spark persistence while comparing and writing the same input. The extra I/O and checksum verification favor correctness and replay diagnostics. The [Bronze guide](BRONZE.md) describes the audit and the limits of this single-machine design.
