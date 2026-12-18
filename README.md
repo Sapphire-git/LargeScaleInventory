@@ -4,7 +4,7 @@
 
 How many units of one product are available in each warehouse when a transfer is delivered twice and a sale arrives a day late? This project is building an offline, local-mode PySpark pipeline for a fictional retailer. All data is synthetic.
 
-[Project status](docs/STATUS.md) · [Teaching notebook](notebooks/FINAL_HANDOFF.ipynb) · [Source generation](docs/SOURCES.md) · [Test evidence](reports/run-002.md) · [Roadmap](docs/ROADMAP.md)
+[Project status](docs/STATUS.md) · [Teaching notebook](notebooks/FINAL_HANDOFF.ipynb) · [Source generation](docs/SOURCES.md) · [Bronze ingestion](docs/BRONZE.md) · [Test evidence](reports/run-003.md) · [Roadmap](docs/ROADMAP.md)
 
 ## Reproduce the first result
 
@@ -37,6 +37,18 @@ python scripts/check_notebook.py --embedded
 ```
 
 The small profile produced 10,000 occurrences, 9,980 distinct event IDs and 160 product-site policies. Of the repeated IDs, 10 were exact business replays and 10 had conflicting quantities. The distinction determines which records can affect stock. See [the source contract](docs/SOURCES.md) for expected downstream classifications and optional local JSON export. The [run report](reports/run-002.md) distinguishes source counts from end-to-end evidence.
+
+## Replay a tiny Bronze delivery
+
+In a fresh checkout, export the synthetic source once. Run the ingestion twice to verify the second run leaves the snapshot unchanged.
+
+```sh
+python scripts/generate.py --profile tiny --export
+python scripts/ingest.py data/sources/tiny
+python scripts/ingest.py data/sources/tiny
+```
+
+The first run publishes an audited Parquet snapshot. The second reports replayed with the original load time. Bronze keeps six arrivals, including both copies of T1. [The Bronze tests](reports/run-003.md) also verified that changing one quantity without changing the batch ID stops ingestion. Silver will decide which arrivals affect stock.
 
 ## Target flow
 

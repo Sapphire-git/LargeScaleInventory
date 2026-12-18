@@ -48,3 +48,17 @@ This manual check started on 12705ab58. Before any publication the main-head gua
 **Results** · 39 locked packages installed offline in a new environment, exact freeze match, clean pip check, SQL/Parquet smoke passed. All 17 Python and 11 Spark tests passed. The new query reproduced both days at three checkpoints. The teaching guide passed nbformat and eight cells in a fresh embedded kernel. Read [commands, durations and limitations](../reports/run-002.md). The progress commit updates this history, status, README, evidence and notebook.
 
 **Next** · Check 08, immutable Bronze ingestion. Keep all six arrivals for audit. Study why replay changes the count of arrivals but leaves the balance unchanged. Check 12 still requires durable incremental processing and full-rebuild equivalence.
+
+## 003 · 18 December 2026 · morning IST
+
+Resumed [affc36d1f](https://github.com/Sapphire-git/LargeScaleInventory/commit/affc36d1fdd6242096e11f73959e2616b3e1a6f2) on main after a fresh 19-second delay. The working tree was clean and the remote commit and tree matched. There was no prior entry for this slot, active writer in the log or open pull request. The existing locked environment passed consistency checks. Recheck main and IST before each commit and publish only via one non-forced expected-head update.
+
+| Check | GitHub commit | Open from the repository root | Validation | Notebook |
+|---|---|---|---|---|
+| 08 | [2717f1efd](https://github.com/Sapphire-git/LargeScaleInventory/commit/2717f1efda8c100a69012793958b25565e6205d6) | src/inventory/manifest.py, src/inventory/delivery.py | tests/test_manifest.py | 8 · Source boundary |
+| 08 | [8cb62717c](https://github.com/Sapphire-git/LargeScaleInventory/commit/8cb62717cc0071237407e660299ce8a17782269c) | src/inventory/bronze.py | tests/spark/test_bronze.py | 8 · Stage and verify |
+| 08 | [40db00fe9](https://github.com/Sapphire-git/LargeScaleInventory/commit/40db00fe9f23c8ec6f6f6b384abed00e21b60661) | scripts/ingest.py, docs/BRONZE.md, docs/DECISIONS.md | Tiny CLI export and two ingestions | 8 · Retry |
+
+**Result** · Check 08 passed. [Run evidence](../reports/run-003.md) includes 21 Python tests, 15 Spark tests, the two-process retry and nine notebook code cells in a fresh embedded kernel. The progress change updates README.md, docs/SOURCES.md, docs/STATUS.md, this log, the report and notebooks/FINAL_HANDOFF.ipynb.
+
+**Next** · Begin check 09. Validate dimensions, classify event occurrences, reconcile counts and keep the complete Bronze audit intact. Study why two arrivals with the same event ID coexist in Bronze while replaying the same delivery adds zero new rows.
