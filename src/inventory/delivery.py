@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from inventory.generator import DEFAULT_SEED, source_frames
+from inventory.manifest import table_counts
 from inventory.profiles import available, plan
 
 
@@ -15,11 +16,7 @@ def write_delivery(spark, directory: Path, name="tiny", seed=DEFAULT_SEED, *,
     frames = source_frames(spark, name, seed, allow_scale=allow_scale)
     target = directory / ("tiny" if name == "tiny" else f"{name}-{seed}")
     target.mkdir(exist_ok=False)
-    expected = {
-        "products": p.products, "categories": min(8, p.products),
-        "suppliers": min(12, p.products), "warehouses": p.sites,
-        "policies": p.products * p.sites, "events": p.rows,
-    }
+    expected = table_counts(p)
     for table, count in expected.items():
         uri = (target / table).as_uri()
         frame = frames[table]
