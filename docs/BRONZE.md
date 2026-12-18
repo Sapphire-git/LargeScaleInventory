@@ -1,6 +1,6 @@
 # Bronze · preserve what arrived
 
-An analyst sees T1 twice. Before deciding whether stock moved twice, an auditor needs the original rows. Bronze accepts the completed synthetic source bundle as a unit. It retains both arrivals. Silver will resolve their business meaning.
+An analyst sees T1 twice. Before deciding whether stock moved twice, an auditor needs the original rows. Bronze accepts the completed synthetic source bundle as a unit. It retains both arrivals. [Silver](SILVER.md) resolves their business meaning.
 
 ## Local walkthrough
 

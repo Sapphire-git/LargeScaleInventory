@@ -62,3 +62,17 @@ Resumed [affc36d1f](https://github.com/Sapphire-git/LargeScaleInventory/commit/a
 **Result** · Check 08 passed. [Run evidence](../reports/run-003.md) includes 21 Python tests, 15 Spark tests, the two-process retry and nine notebook code cells in a fresh embedded kernel. The progress change updates README.md, docs/SOURCES.md, docs/STATUS.md, this log, the report and notebooks/FINAL_HANDOFF.ipynb.
 
 **Next** · Begin check 09. Validate dimensions, classify event occurrences, reconcile counts and keep the complete Bronze audit intact. Study why two arrivals with the same event ID coexist in Bronze while replaying the same delivery adds zero new rows.
+
+## 004 · 18 December 2026 · evening IST
+
+Started at 19:00 IST after a fresh 20-minute delay from the window opening. Resumed [922c54a9f](https://github.com/Sapphire-git/LargeScaleInventory/commit/922c54a9fd50b56c749a3cd0a428026267e63067) on main. No previous entry for this slot, active writer in the log or open pull request. Git HTTPS certificate verification failed, so the connected GitHub API supplied all 46 tracked files. Verified each blob hash and the clean local snapshot. The local snapshot and local commits are for review. The GitHub IDs below identify the corresponding reviewed trees on the actual parent chain. Recheck main and IST and publish the chain in one non-forced update conditional on the starting SHA.
+
+| Check | GitHub commit | Open from the repository root | Validation | Notebook |
+|---|---|---|---|---|
+| 09 | [0870971a2](https://github.com/Sapphire-git/LargeScaleInventory/commit/0870971a2dd0fadee96c663929849c1ef8ab74a9) | src/inventory/quality.py | tests/spark/test_quality.py | 9 · Decisions |
+| 10 | [084393a1c](https://github.com/Sapphire-git/LargeScaleInventory/commit/084393a1cbb1906e5868c5342814ed74ad7e248e) | src/inventory/movements.py | tests/spark/test_movements.py | 9 · Transfer legs |
+| 09–10 | [ae0e89316](https://github.com/Sapphire-git/LargeScaleInventory/commit/ae0e893166930dfadc1d34b0f0093730e59b9a9f) | src/inventory/bronze.py, src/inventory/quality.py, src/inventory/silver.py, scripts/silver.py, docs/SILVER.md, docs/DECISIONS.md | tests/spark/test_silver.py, small CLI export | 9 · Silver snapshot |
+
+**Results** · Checks 09 and 10 passed. All 21 standard-library tests and 28 Spark tests passed. Two small exports gave identical quality reports. The tiny replay still has one T1 transfer with two legs. The late S2 posts on January 1. See [the report](../reports/run-004.md) for commands, the injected failure and notebook verification. The progress commit updates README.md, docs/BRONZE.md, docs/SOURCES.md, docs/STATUS.md, this log, reports/run-004.md and notebooks/FINAL_HANDOFF.ipynb.
+
+**Next** · Check 11, daily Gold balances. Study section 9 of the notebook. Explain why six arrivals can produce five accepted events and six movements, and why equal and opposite changes alone cannot establish transfer correctness.

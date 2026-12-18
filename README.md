@@ -4,7 +4,7 @@
 
 How many units of one product are available in each warehouse when a transfer is delivered twice and a sale arrives a day late? This project is building an offline, local-mode PySpark pipeline for a fictional retailer. All data is synthetic.
 
-[Project status](docs/STATUS.md) · [Teaching notebook](notebooks/FINAL_HANDOFF.ipynb) · [Source generation](docs/SOURCES.md) · [Bronze ingestion](docs/BRONZE.md) · [Test evidence](reports/run-003.md) · [Roadmap](docs/ROADMAP.md)
+[Project status](docs/STATUS.md) · [Teaching notebook](notebooks/FINAL_HANDOFF.ipynb) · [Source generation](docs/SOURCES.md) · [Bronze ingestion](docs/BRONZE.md) · [Silver movements](docs/SILVER.md) · [Test evidence](reports/run-004.md) · [Roadmap](docs/ROADMAP.md)
 
 ## Reproduce the first result
 
@@ -48,7 +48,28 @@ python scripts/ingest.py data/sources/tiny
 python scripts/ingest.py data/sources/tiny
 ```
 
-The first run publishes an audited Parquet snapshot. The second reports replayed with the original load time. Bronze keeps six arrivals, including both copies of T1. [The Bronze tests](reports/run-003.md) also verified that changing one quantity without changing the batch ID stops ingestion. Silver will decide which arrivals affect stock.
+The first run publishes an audited Parquet snapshot. The second reports replayed with the original load time. Bronze keeps six arrivals, including both copies of T1. [The Bronze tests](reports/run-003.md) also verified that changing one quantity without changing the batch ID stops ingestion. Silver resolves both occurrences before expanding the transfer.
+
+## Inspect the Silver decisions
+
+After the tiny Bronze walkthrough, run the following in the same environment. The preview checks the input, posts movements and prints the quality report.
+
+```sh
+python scripts/silver.py data/bronze/tiny
+```
+
+Six arrivals give five accepted events, one duplicate and six signed movements. T1 moves two units from A to B once. The late sale reduces A on January 1. Replaying the transfer creates no extra movements.
+
+| Small synthetic delivery | Verified count |
+|---|---:|
+| Input arrivals | 10,000 |
+| Accepted events | 9,920 |
+| Duplicate arrivals | 10 |
+| Quarantined arrivals | 70 |
+| Transfers within accepted events | 969 |
+| Signed movements | 10,889 |
+
+Each transfer creates two movements, which explains the extra 969 rows. The [Silver walkthrough](docs/SILVER.md) covers the reason codes, exact posting checks and optional Parquet export. The [test report](reports/run-004.md) records the interrupted publication and successful retry. Gold reporting and durable incremental recovery remain open.
 
 ## Target flow
 

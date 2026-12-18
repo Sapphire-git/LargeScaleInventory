@@ -1,6 +1,6 @@
 # IN PROGRESS · 18 December 2026
 
-Run 003 · **8 of 20 acceptance checks verified (40% by count)** in the [roadmap](ROADMAP.md). Phases 1–4 have passed their checks. Phase 5 begins with Silver validation. Each check counts once regardless of effort.
+Run 004 · **10 of 20 acceptance checks verified (50% by count)** in the [roadmap](ROADMAP.md). Phases 1–5 have passed their checks. Phase 6 begins with daily Gold balances. Each check counts once regardless of effort.
 
 | Check | Evidence |
 |---|---|
@@ -12,9 +12,11 @@ Run 003 · **8 of 20 acceptance checks verified (40% by count)** in the [roadmap
 | 06 | Repeatability, UTC, replay identity and three arrival checkpoints passed for the tiny generator. |
 | 07 | All five source sizes passed aggregate checks. Tested dimensions, policies, event types, seed, skew, defects, partition independence, capacity guards and safe JSON delivery. |
 | 08 | [Bronze](BRONZE.md) preserved tiny and small records. Verified identical replay, changed content rejection, position checks, failure cleanup, retry and file damage detection. |
+| 09 | [Silver](SILVER.md) checked dimension integrity and classified all 10,000 small occurrences. Verified conflicts, cross-batch replays, late events, invalid types and quarantine reasons. |
+| 10 | Verified each of the 969 accepted small transfers had two opposite legs at the correct sites. Confirmed 10,889 movements in all. A simulated interruption before publication left no visible output. |
 
-[Run 003 evidence](../reports/run-003.md) · [Run 002 evidence](../reports/run-002.md) · [Implementation commits](RUN_LOG.md) · [Teaching notebook](../notebooks/FINAL_HANDOFF.ipynb) · [Source contract](SOURCES.md)
+[Run 004 evidence](../reports/run-004.md) · [Run 003 evidence](../reports/run-003.md) · [Run 002 evidence](../reports/run-002.md) · [Implementation commits](RUN_LOG.md) · [Teaching notebook](../notebooks/FINAL_HANDOFF.ipynb) · [Source contract](SOURCES.md)
 
-**Open** · Checks 09–20. The latest notebook passed nbformat and nine cells with a fresh embedded kernel. External Jupyter startup remains unverified in the hosted runtime. The earlier tiny SQL check uses source frames directly. It does not prove Silver classification, Gold results, incremental recovery or full rebuild equivalence. Tuning, operations, portfolio and final rehearsal remain open.
+**Open** · Checks 11–20. The teaching notebook passed nbformat and ten code cells in a fresh embedded IPython kernel. The host rejected external Jupyter startup. Daily Gold, incremental rebuild equivalence, versioned recovery, measured tuning, operations, portfolio work and the full release rehearsal remain open.
 
-**Resume** · Check main and the latest log. Start with `read_table` in [bronze.py](../src/inventory/bronze.py). Validate dimension uniqueness before joining. Separate invalid rows, conflicting payloads and identical replays. Reconcile one classification per source occurrence. Tiny should yield five accepted and one duplicate. For small, test the expected 9,920 accepted, 10 duplicates and 70 quarantined against actual Spark results. Then test both legs of each transfer.
+**Resume** · Verify main and the last log entry. Use `silver_snapshot` in [silver.py](../src/inventory/silver.py) and consume `result.legs` and `result.policies` inside its context. For check 11, build a bounded UTC day grid for eligible pairs, aggregate signed postings, carry forward quiet days and test negative, stockout, reorder and excess boundaries. Compare all three tiny prefixes to the independent ledger before running small. Keep the earlier fixture SQL separate from the new daily model.

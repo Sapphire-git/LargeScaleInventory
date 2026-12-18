@@ -42,7 +42,7 @@ For every 1,000 generated occurrences, row_position modulo 1,000 controls the fo
 | 8 | Self-transfer | Quarantine |
 | 9 | Unknown warehouse | Quarantine |
 
-Small should reconcile to 9,920 accepted events + 10 duplicate occurrences + 70 quarantined occurrences = 10,000. These are predictions for future Silver tests. Never use positions as classification rules. The tiny replay is also a cross-day arrival, so two tiny rows arrive after their event day while only one adds a new historical event.
+Small reconciled to 9,920 accepted events + 10 duplicate occurrences + 70 quarantined occurrences = 10,000. The [Silver tests](../reports/run-004.md) verified these counts. Never use positions as classification rules. The tiny replay is also a cross-day arrival, so two tiny rows arrive after their event day while only one adds a new historical event.
 
 ## File boundary
 
