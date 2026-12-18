@@ -63,3 +63,9 @@ A full product-by-site cross join is safe for these bounded synthetic assortment
 The generator publishes a complete bundle. Land the six source tables together, retain separate batch digests and expose one audited directory by local rename. Repackaging identical JSON lines into different parts does not create a new delivery. A changed line under the same key stops ingestion. Requiring the full bundle keeps the tiny example consistent across dimensions and events. Incremental consumers must apply individual event batches in order. A future stream of independent deliveries will need a shared batch registry across bundles.
 
 Use disk-backed Spark persistence while comparing and writing the same input. The extra I/O and checksum verification favor correctness and replay diagnostics. The [Bronze guide](BRONZE.md) describes the audit and the limits of this single-machine design.
+
+## 07 · Make classification and posting independently auditable
+
+Validate lookup keys before attaching reference flags. A duplicate policy would multiply arrivals. An inner join would hide an unknown SKU. Use left joins and reconcile the count and distinct occurrence keys against the selected Bronze totals. Retain every outcome, including the original JSON for rejected rows. Compare valid payloads as typed structs across batches. Choosing one arbitrary event per ID would discard conflict evidence.
+
+Construct transfer legs with a single array expansion, then match every leg back to its expected source or destination before export. A balanced pair with the wrong quantity still fails. Stage decisions, legs, policy keys and counts together. The [Silver guide](SILVER.md) explains the checks and why the full-history calculation is a reference for later incremental work.

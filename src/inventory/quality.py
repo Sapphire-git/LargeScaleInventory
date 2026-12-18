@@ -73,8 +73,10 @@ def _check_rows(events, tables):
                      .withColumn("_destination", F.lit(True)), ["sku", "destination_id"], "left"))
     kind, quantity, dest = map(F.col, ("kind", "quantity", "destination_id"))
     transfer = kind == "transfer"
+    bad_type = F.col("type_error") if "type_error" in events.columns else F.lit(False)
     problem = (
-        F.when(_blank("event_id"), "missing_event_id")
+        F.when(bad_type, "invalid_type")
+        .when(_blank("event_id"), "missing_event_id")
         .when(_blank("sku"), "missing_sku")
         .when(_blank("warehouse_id"), "missing_warehouse")
         .when(kind.isNull() | ~kind.isin(*KINDS), "invalid_kind")

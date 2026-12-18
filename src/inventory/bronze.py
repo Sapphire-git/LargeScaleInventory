@@ -110,11 +110,22 @@ def _verified(target):
     return audit
 
 
+def read_envelopes(spark, target: Path):
+    """Verify the immutable files once for a multi-table consumer."""
+    audit = _verified(target)
+    records = spark.read.schema(ENVELOPE).parquet((target / "records").resolve().as_uri())
+    return audit, records
+
+
 def read_table(spark, target: Path, table: str):
     """Expose typed columns alongside original evidence. Use the envelope for raw audits."""
+    _, records = read_envelopes(spark, target)
+    return decode_table(records, table)
+
+
+def decode_table(records, table):
+    """Strict projection of a table from verified envelopes."""
     schema = SCHEMAS[table]
-    _verified(target)
-    records = spark.read.schema(ENVELOPE).parquet((target / "records").resolve().as_uri())
     typed = F.from_json("raw_json", schema, {"mode": "FAILFAST"})
     return (records.where(F.col("source_table") == table)
             .select("source_table", "source_path", "raw_json", "record_sha256",
