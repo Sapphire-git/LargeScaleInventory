@@ -16,6 +16,7 @@ from inventory.manifest import table_counts
 from inventory.movements import movement_legs, validate_legs
 from inventory.profiles import available, plan
 from inventory.quality import KEYS, PAYLOAD, classify, reconcile
+from inventory.storage import write_checked
 
 
 def event_rows(records):
@@ -83,18 +84,6 @@ def silver_snapshot(spark, bronze: Path, *, batches=None, allow_scale=False):
         decisions.unpersist()
 
 
-def _write_checked(frame, path, *, by_status=False):
-    uri = path.resolve().as_uri()
-    writer = frame.write.mode("errorifexists")
-    if by_status:
-        writer = writer.partitionBy("status")
-    writer.parquet(uri)
-    actual = frame.sparkSession.read.parquet(uri).select(*frame.columns)
-    if (frame.dtypes != actual.dtypes or frame.exceptAll(actual).take(1)
-            or actual.exceptAll(frame).take(1)):
-        raise ValueError(f"Staged {path.name} disagrees with Silver")
-
-
 def export_silver(snapshot: Silver, output: Path):
     """Publish all decisions, postings, policies and metrics together to a new path."""
     if output.absolute() != output.resolve() or output.resolve().is_relative_to(snapshot.bronze):
@@ -105,9 +94,9 @@ def export_silver(snapshot: Silver, output: Path):
     with TemporaryDirectory(dir=output.parent, prefix=".silver-") as temp:
         stage = Path(temp) / "snapshot"
         stage.mkdir()
-        _write_checked(snapshot.decisions, stage / "decisions", by_status=True)
-        _write_checked(snapshot.legs, stage / "legs")
-        _write_checked(snapshot.policies, stage / "policies")
+        write_checked(snapshot.decisions, stage / "decisions", by_status=True)
+        write_checked(snapshot.legs, stage / "legs")
+        write_checked(snapshot.policies, stage / "policies")
         (stage / "_QUALITY.json").write_text(
             json.dumps(snapshot.report, sort_keys=True, indent=2) + "\n", encoding="utf-8")
         if output.exists() or output.is_symlink():
