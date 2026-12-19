@@ -69,3 +69,9 @@ Use disk-backed Spark persistence while comparing and writing the same input. Th
 Validate lookup keys before attaching reference flags. A duplicate policy would multiply arrivals. An inner join would hide an unknown SKU. Use left joins and reconcile the count and distinct occurrence keys against the selected Bronze totals. Retain every outcome, including the original JSON for rejected rows. Compare valid payloads as typed structs across batches. Choosing one arbitrary event per ID would discard conflict evidence.
 
 Construct transfer legs with a single array expansion, then match every leg back to its expected source or destination before export. A balanced pair with the wrong quantity still fails. Stage decisions, legs, policy keys and counts together. The [Silver guide](SILVER.md) explains the checks and why the full-history calculation is a reference for later incremental work.
+
+## 08 · Report balances at the policy grain
+
+A site with no movement still owns its stock. Aggregate signed legs by event date, SKU and warehouse, then join to the eligible pairs crossed with the requested UTC dates. A grid of all products and warehouses would invent ineligible pairs when an assortment becomes sparse. Carry pre-range history into the first opening without including it in the interval's activity. Bound the local calendar to 366 days and two million fact rows per request. These are conservative application limits and have not been benchmarked.
+
+Use independent per-key and per-day reconciliation before publishing. A lost debit can cancel a lost credit in a network total. The [Gold guide](GOLD.md) covers the independent tests and analyst views. Each of the three tiny histories is rebuilt from the selected Bronze occurrences. This gives a reference for subsequent incremental equivalence tests. Do not infer incremental safety from full recalculations alone.

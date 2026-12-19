@@ -4,7 +4,7 @@
 
 How many units of one product are available in each warehouse when a transfer is delivered twice and a sale arrives a day late? This project is building an offline, local-mode PySpark pipeline for a fictional retailer. All data is synthetic.
 
-[Project status](docs/STATUS.md) · [Teaching notebook](notebooks/FINAL_HANDOFF.ipynb) · [Source generation](docs/SOURCES.md) · [Bronze ingestion](docs/BRONZE.md) · [Silver movements](docs/SILVER.md) · [Test evidence](reports/run-004.md) · [Roadmap](docs/ROADMAP.md)
+[Project status](docs/STATUS.md) · [Teaching notebook](notebooks/FINAL_HANDOFF.ipynb) · [Source generation](docs/SOURCES.md) · [Bronze ingestion](docs/BRONZE.md) · [Silver movements](docs/SILVER.md) · [Gold balances](docs/GOLD.md) · [Test evidence](reports/run-005.md) · [Roadmap](docs/ROADMAP.md)
 
 ## Reproduce the first result
 
@@ -21,7 +21,7 @@ python -m unittest discover -s tests -v
 | Replay transfer T1 | (5, 2) | (5, 3) |
 | Late day 1 sale of 1 at A | (4, 2) | (4, 3) |
 
-The [tiny Spark SQL check](sql/tiny_checkpoints.sql) matched all 12 warehouse-day balances to the independent Python ledger. It computes three snapshots from the fixed six arrivals. Durable incremental processing and recovery remain under development.
+The [Gold integration test](tests/spark/test_gold_checks.py) reproduced all 12 balances from synthetic JSON through Bronze and Silver. It rebuilt each history independently. The earlier [fixture query](sql/tiny_checkpoints.sql) remains available for comparison. Incremental processing and rollback remain under development.
 
 ## Run the local Spark source
 
@@ -69,7 +69,19 @@ Six arrivals give five accepted events, one duplicate and six signed movements. 
 | Transfers within accepted events | 969 |
 | Signed movements | 10,889 |
 
-Each transfer creates two movements, which explains the extra 969 rows. The [Silver walkthrough](docs/SILVER.md) covers the reason codes, exact posting checks and optional Parquet export. The [test report](reports/run-004.md) records the interrupted publication and successful retry. Gold reporting and durable incremental recovery remain open.
+Each transfer creates two movements, which explains the extra 969 rows. The [Silver walkthrough](docs/SILVER.md) covers the reason codes, exact posting checks and optional Parquet export. The [test report](reports/run-004.md) records the interrupted publication and successful retry.
+
+## Build daily balances
+
+After generating and ingesting the tiny input once, run the following command from the project root. It computes Silver, reconciles Gold and previews three Spark SQL reports. Use a fresh export directory.
+
+```sh
+python scripts/gold.py data/bronze/tiny --start 2026-01-01 --end 2026-01-02 --preview --export data/gold/tiny
+```
+
+A closes at 4 on both days after the late sale. B closes at 3 on day two, exactly at its trigger. Replenishing to its target of 8 requires 5 units.
+
+The [small rehearsal](reports/run-005.md) produced 4,480 daily rows for 160 eligible pairs across 28 days. On January 28 the synthetic network held 10,674 net units, yet 31 pairs had negative balances. Aggregate stock alone hides local shortages. See the [Gold guide](docs/GOLD.md) for query details and limitations.
 
 ## Target flow
 
@@ -83,4 +95,4 @@ flowchart TD
     E --> F["Reconcile and publish"]
 ```
 
-Use [requirements](docs/REQUIREMENTS.md) for metrics and mappings, [decisions](docs/DECISIONS.md) for recovery and design trade-offs, [setup](docs/SETUP.md) for isolated installation and [run log](docs/RUN_LOG.md) for the Git timeline. Reusable Python lives in `src/inventory/`, settings in `configs/`, checks in `tests/` and `scripts/`, and reviewed evidence in `reports/`. The `sql/` directory is reserved for analytical queries. Generated files stay local under `data/`.
+Use [requirements](docs/REQUIREMENTS.md) for metrics and mappings, [decisions](docs/DECISIONS.md) for recovery and design trade-offs, [setup](docs/SETUP.md) for isolated installation and [run log](docs/RUN_LOG.md) for the Git timeline. Reusable Python lives in `src/inventory/`, settings in `configs/`, checks in `tests/` and `scripts/`, and reviewed evidence in `reports/`. The `sql/` directory holds the daily model and analytical queries. Generated files stay local under `data/`.

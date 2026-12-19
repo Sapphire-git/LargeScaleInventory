@@ -76,3 +76,17 @@ Started at 19:00 IST after a fresh 20-minute delay from the window opening. Resu
 **Results** · Checks 09 and 10 passed. All 21 standard-library tests and 28 Spark tests passed. Two small exports gave identical quality reports. The tiny replay still has one T1 transfer with two legs. The late S2 posts on January 1. See [the report](../reports/run-004.md) for commands, the injected failure and notebook verification. The progress commit updates README.md, docs/BRONZE.md, docs/SOURCES.md, docs/STATUS.md, this log, reports/run-004.md and notebooks/FINAL_HANDOFF.ipynb.
 
 **Next** · Check 11, daily Gold balances. Study section 9 of the notebook. Explain why six arrivals can produce five accepted events and six movements, and why equal and opposite changes alone cannot establish transfer correctness.
+
+## 005 · 19 December 2026 · morning IST
+
+Verified [affb1de41](https://github.com/Sapphire-git/LargeScaleInventory/commit/affb1de41f351897c1eacb6f7081ffc080e99985) on main. The checkout was four commits behind. Verified the missing blobs, trees and parent chain through the GitHub connector and fast-forwarded the clean checkout. No open pull request, active writer or prior entry for this slot was found. Used the locked Python environment with local Spark. Publication is a single non-forced fast-forward conditional on the starting head, after time and content checks.
+
+| Check | GitHub commit | Open from the repository root | Validation | Notebook |
+|---|---|---|---|---|
+| 11 | [2238ad165](https://github.com/Sapphire-git/LargeScaleInventory/commit/2238ad165d99068bed199170d2cfeb8fa3b915cd) | src/inventory/gold.py, sql/daily_inventory.sql | tests/spark/test_gold.py | 10 · Daily model |
+| 11 | [2a14d344f](https://github.com/Sapphire-git/LargeScaleInventory/commit/2a14d344f252cdfd69d6ff1fa91d23313d5ddf4f) | src/inventory/gold_checks.py | tests/spark/test_gold_checks.py | 10 · Reconciliation |
+| 11 | [2feb5b9c1](https://github.com/Sapphire-git/LargeScaleInventory/commit/2feb5b9c1cd9f43f9955d7769479f68d4da3e744) | src/inventory/reporting.py, src/inventory/storage.py, scripts/gold.py, sql/, docs/GOLD.md | tests/spark/test_reporting.py, small CLI | 10 · Buyer queries and export |
+
+**Results** · Gold matched the hand ledger in three full recomputations. The small pipeline reconciled 10,889 movements into 4,480 unique daily rows and checked the final export. [Commands and evidence](../reports/run-005.md) include all 21 Python tests, 36 Spark tests and 11 executable notebook cells. The progress change updates README.md, decisions, status, this log, the run report and the single handoff notebook.
+
+**Next** · Start check 12. Preserve prior state and use the full-history Gold result as a reference. Compare outputs in both directions following a replay, a late historical change and a bounded backfill. Study how a day with no activity differs from two movements with a net change of zero.
