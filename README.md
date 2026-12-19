@@ -4,7 +4,7 @@
 
 How many units of one product are available in each warehouse when a transfer is delivered twice and a sale arrives a day late? This project is building an offline, local-mode PySpark pipeline for a fictional retailer. All data is synthetic.
 
-[Project status](docs/STATUS.md) · [Teaching notebook](notebooks/FINAL_HANDOFF.ipynb) · [Source generation](docs/SOURCES.md) · [Bronze ingestion](docs/BRONZE.md) · [Silver movements](docs/SILVER.md) · [Gold balances](docs/GOLD.md) · [Test evidence](reports/run-005.md) · [Roadmap](docs/ROADMAP.md)
+[Project status](docs/STATUS.md) · [Teaching notebook](notebooks/FINAL_HANDOFF.ipynb) · [Source generation](docs/SOURCES.md) · [Bronze ingestion](docs/BRONZE.md) · [Silver movements](docs/SILVER.md) · [Gold balances](docs/GOLD.md) · [Incremental history](docs/HISTORY.md) · [Test evidence](reports/run-006.md) · [Roadmap](docs/ROADMAP.md)
 
 ## Reproduce the first result
 
@@ -21,7 +21,7 @@ python -m unittest discover -s tests -v
 | Replay transfer T1 | (5, 2) | (5, 3) |
 | Late day 1 sale of 1 at A | (4, 2) | (4, 3) |
 
-The [Gold integration test](tests/spark/test_gold_checks.py) reproduced all 12 balances from synthetic JSON through Bronze and Silver. It rebuilt each history independently. The earlier [fixture query](sql/tiny_checkpoints.sql) remains available for comparison. Incremental processing and rollback remain under development.
+The [Gold integration test](tests/spark/test_gold_checks.py) reproduced all 12 balances from synthetic JSON through Bronze and Silver. It rebuilt each history independently. The earlier [fixture query](sql/tiny_checkpoints.sql) remains available for comparison. The [incremental tests](tests/spark/test_incremental.py) compare saved history with full recalculation and exercise recovery.
 
 ## Run the local Spark source
 
@@ -82,6 +82,29 @@ python scripts/gold.py data/bronze/tiny --start 2026-01-01 --end 2026-01-02 --pr
 A closes at 4 on both days after the late sale. B closes at 3 on day two, exactly at its trigger. Replenishing to its target of 8 requires 5 units.
 
 The [small rehearsal](reports/run-005.md) produced 4,480 daily rows for 160 eligible pairs across 28 days. On January 28 the synthetic network held 10,674 net units, yet 31 pairs had negative balances. Aggregate stock alone hides local shortages. See the [Gold guide](docs/GOLD.md) for query details and limitations.
+
+## Apply the next batch safely
+
+Use the tiny Bronze directory from the earlier walkthrough and a fresh local state directory. Each command below starts a new process. The first two batches both end with 8 units across the network. The late sale changes that total to 7.
+
+```sh
+python scripts/history.py data/history/tiny apply data/bronze/tiny tiny-base 2026-01-01 2026-01-02
+python scripts/history.py data/history/tiny apply data/bronze/tiny tiny-replay 2026-01-01 2026-01-02
+python scripts/history.py data/history/tiny apply data/bronze/tiny tiny-late 2026-01-01 2026-01-02
+python scripts/history.py data/history/tiny verify data/bronze/tiny
+```
+
+Retrying an applied batch keeps the same version. A replay in another batch adds an audit row without moving inventory twice. A late sale revises the affected warehouse from the original event date. The [history guide](docs/HISTORY.md) explains the batch ledger, bounded backfill, pointer switch and rollback. A reader sees one complete version at a time on the tested local filesystem. Reconciliation and storage still cover complete snapshots.
+
+## Does salting help a popular SKU?
+
+One product accounted for 60.1% of the 10,889 synthetic movements. With adaptive execution enabled, the direct sum shuffled 80 partial results. Salting by event ID increased that to 680 and raised median time from 91.20 ms to 123.01 ms. All 40 product results matched. The direct sum remains the simpler choice for this local workload.
+
+See [the reproducible experiment](reports/skew.md) for the four physical plans, individual timings, task counters, limitations and a practice exercise. With a verified small history, run the comparison from the project root into a new output directory.
+
+```sh
+python scripts/skew.py data/history/small data/skew-trial
+```
 
 ## Target flow
 

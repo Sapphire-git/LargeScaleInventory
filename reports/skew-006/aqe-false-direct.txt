@@ -1,0 +1,34 @@
+== Physical Plan ==
+* HashAggregate (5)
++- Exchange (4)
+   +- * HashAggregate (3)
+      +- * ColumnarToRow (2)
+         +- Scan parquet  (1)
+
+
+(1) Scan parquet
+Output [2]: [sku#1, delta#8L]
+Batched: true
+Location: InMemoryFileIndex [file:<snapshot>/legs]
+ReadSchema: struct<sku:string,delta:bigint>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [2]: [sku#1, delta#8L]
+
+(3) HashAggregate [codegen id : 1]
+Input [2]: [sku#1, delta#8L]
+Keys [1]: [sku#1]
+Functions [1]: [partial_sum(delta#8L)]
+Aggregate Attributes [1]: [sum#168L]
+Results [2]: [sku#1, sum#169L]
+
+(4) Exchange
+Input [2]: [sku#1, sum#169L]
+Arguments: hashpartitioning(sku#1, 4), ENSURE_REQUIREMENTS, [plan_id=719]
+
+(5) HashAggregate [codegen id : 2]
+Input [2]: [sku#1, sum#169L]
+Keys [1]: [sku#1]
+Functions [1]: [sum(delta#8L)]
+Aggregate Attributes [1]: [sum(delta#8L)#167L]
+Results [2]: [sku#1, sum(delta#8L)#167L AS net#163L]

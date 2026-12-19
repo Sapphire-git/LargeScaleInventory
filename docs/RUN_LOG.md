@@ -90,3 +90,18 @@ Verified [affb1de41](https://github.com/Sapphire-git/LargeScaleInventory/commit/
 **Results** · Gold matched the hand ledger in three full recomputations. The small pipeline reconciled 10,889 movements into 4,480 unique daily rows and checked the final export. [Commands and evidence](../reports/run-005.md) include all 21 Python tests, 36 Spark tests and 11 executable notebook cells. The progress change updates README.md, decisions, status, this log, the run report and the single handoff notebook.
 
 **Next** · Start check 12. Preserve prior state and use the full-history Gold result as a reference. Compare outputs in both directions following a replay, a late historical change and a bounded backfill. Study how a day with no activity differs from two movements with a net change of zero.
+
+## 006 · 19 December 2026 · evening IST
+
+Resumed [ee5c55429](https://github.com/Sapphire-git/LargeScaleInventory/commit/ee5c554294e57acf696ffd84a5c945b2fbe84bb5) on main at 18:52:28 IST after a fresh 748-second delay. The log showed the morning run and no duplicate evening entry or active writer. No open pull request was found. Git HTTPS certificate verification failed. The clean local tree was four commits behind. Verified the 69 tracked paths using the connected GitHub API, then refreshed the local review snapshot. The implementation IDs below are on the GitHub parent chain. Check main and IST before committing and publish all five commits together with a non-forced update conditional on the initial head.
+
+| Check | GitHub commit | Open from the repository root | Validation | Notebook |
+|---|---|---|---|---|
+| 13 | [e5da4cae5](https://github.com/Sapphire-git/LargeScaleInventory/commit/e5da4cae5cbf35f39be7e22f4e563846354b42b6) | src/inventory/versions.py | tests/test_versions.py | 11.1 · Publication |
+| 12–13 | [830ecbef5](https://github.com/Sapphire-git/LargeScaleInventory/commit/830ecbef5821258bc6cb9ded6579572904a60994) | src/inventory/incremental.py | tests/spark/test_incremental.py | 11.2–11.3 · Change and rebuild |
+| 12–13 | [3a3a4cc67](https://github.com/Sapphire-git/LargeScaleInventory/commit/3a3a4cc674a6c4442f4497a8f9c707eea1d09023) | scripts/history.py, docs/HISTORY.md, docs/DECISIONS.md, docs/GOLD.md | Separate CLI processes for tiny and small | 11.4 · Recovery |
+| 14 | [6eae6fa1a](https://github.com/Sapphire-git/LargeScaleInventory/commit/6eae6fa1a1398af901e9127bf942ccd399ad1295) | src/inventory/skew.py, src/inventory/runtime.py, scripts/skew.py | tests/spark/test_skew.py, [timed comparison](../reports/skew.md) | 12 · Skew and salting |
+
+**Results** · Checks 12–14 passed. All 26 Python and 42 Spark tests passed. Phase 7 is verified and Phase 8 is underway. The late sale reduced network stock from eight to seven. Restoring the replay version returned it to eight. The small backfill matched all 4,480 daily rows. Direct aggregation had lower median time than salting with AQE off and on. [Commands and evidence](../reports/run-006.md) distinguish external socket restrictions from the successful 13-cell embedded run. The progress commit updates README.md, status, this log, the teaching notebook, reports/run-006.md, reports/skew.md and the four plans and metrics in reports/skew-006/.
+
+**Next** · Check 15. Compare broadcast and sort-merge joins on one verified input, then measure storage and partition choices. Study sections 11 and 12. Explain why a late sale affects a quiet day's opening balance and why one hot SKU does not guarantee a slow shuffle.

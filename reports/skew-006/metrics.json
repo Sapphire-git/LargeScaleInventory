@@ -1,0 +1,421 @@
+{
+  "revision": "6eae6fa1a1398af901e9127bf942ccd399ad1295",
+  "platform": "Linux",
+  "arch": "x86_64",
+  "python": "3.12.16",
+  "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+  "ram": 10451402752,
+  "resources": {
+    "cpus": 9,
+    "available_ram": 9709993984,
+    "free_disk": 15845150720
+  },
+  "settings": {
+    "master": "local[2]",
+    "timezone": "UTC",
+    "shuffle_partitions": 4
+  },
+  "seed": 20261217,
+  "manifest_digest": "bb8be975abb7b99aa6dea60819eaf39b7a5fa9f8bc94fa700d36b7be2f2e28af",
+  "files": 2,
+  "bytes": 149159,
+  "trials": {
+    "aqe-false-1-direct": {
+      "ms": 101.548742,
+      "jobs": 1,
+      "tasks": 6,
+      "written_bytes": 1663,
+      "written_records": 80,
+      "read_bytes": 1663,
+      "memory_spill": 0,
+      "disk_spill": 0,
+      "read_records_by_stage_and_task": [
+        [
+          0,
+          0
+        ],
+        [
+          22,
+          26,
+          12,
+          20
+        ]
+      ]
+    },
+    "aqe-false-1-salted": {
+      "ms": 207.125631,
+      "jobs": 1,
+      "tasks": 10,
+      "written_bytes": 12912,
+      "written_records": 783,
+      "read_bytes": 12912,
+      "memory_spill": 0,
+      "disk_spill": 0,
+      "read_records_by_stage_and_task": [
+        [
+          0,
+          0
+        ],
+        [
+          164,
+          154,
+          146,
+          176
+        ],
+        [
+          41,
+          44,
+          20,
+          38
+        ]
+      ]
+    },
+    "aqe-false-2-salted": {
+      "ms": 187.957199,
+      "jobs": 1,
+      "tasks": 10,
+      "written_bytes": 12912,
+      "written_records": 783,
+      "read_bytes": 12912,
+      "memory_spill": 0,
+      "disk_spill": 0,
+      "read_records_by_stage_and_task": [
+        [
+          0,
+          0
+        ],
+        [
+          164,
+          154,
+          146,
+          176
+        ],
+        [
+          41,
+          44,
+          20,
+          38
+        ]
+      ]
+    },
+    "aqe-false-2-direct": {
+      "ms": 97.823912,
+      "jobs": 1,
+      "tasks": 6,
+      "written_bytes": 1663,
+      "written_records": 80,
+      "read_bytes": 1663,
+      "memory_spill": 0,
+      "disk_spill": 0,
+      "read_records_by_stage_and_task": [
+        [
+          0,
+          0
+        ],
+        [
+          22,
+          26,
+          12,
+          20
+        ]
+      ]
+    },
+    "aqe-false-3-direct": {
+      "ms": 129.035283,
+      "jobs": 1,
+      "tasks": 6,
+      "written_bytes": 1663,
+      "written_records": 80,
+      "read_bytes": 1663,
+      "memory_spill": 0,
+      "disk_spill": 0,
+      "read_records_by_stage_and_task": [
+        [
+          0,
+          0
+        ],
+        [
+          22,
+          26,
+          12,
+          20
+        ]
+      ]
+    },
+    "aqe-false-3-salted": {
+      "ms": 182.805988,
+      "jobs": 1,
+      "tasks": 10,
+      "written_bytes": 12912,
+      "written_records": 783,
+      "read_bytes": 12912,
+      "memory_spill": 0,
+      "disk_spill": 0,
+      "read_records_by_stage_and_task": [
+        [
+          0,
+          0
+        ],
+        [
+          164,
+          154,
+          146,
+          176
+        ],
+        [
+          41,
+          44,
+          20,
+          38
+        ]
+      ]
+    },
+    "aqe-false-4-salted": {
+      "ms": 225.764476,
+      "jobs": 1,
+      "tasks": 10,
+      "written_bytes": 12912,
+      "written_records": 783,
+      "read_bytes": 12912,
+      "memory_spill": 0,
+      "disk_spill": 0,
+      "read_records_by_stage_and_task": [
+        [
+          0,
+          0
+        ],
+        [
+          164,
+          154,
+          146,
+          176
+        ],
+        [
+          41,
+          44,
+          20,
+          38
+        ]
+      ]
+    },
+    "aqe-false-4-direct": {
+      "ms": 107.983063,
+      "jobs": 1,
+      "tasks": 6,
+      "written_bytes": 1663,
+      "written_records": 80,
+      "read_bytes": 1663,
+      "memory_spill": 0,
+      "disk_spill": 0,
+      "read_records_by_stage_and_task": [
+        [
+          0,
+          0
+        ],
+        [
+          22,
+          26,
+          12,
+          20
+        ]
+      ]
+    },
+    "aqe-true-1-direct": {
+      "ms": 92.27521,
+      "jobs": 2,
+      "tasks": 3,
+      "written_bytes": 1663,
+      "written_records": 80,
+      "read_bytes": 1663,
+      "memory_spill": 0,
+      "disk_spill": 0,
+      "read_records_by_stage_and_task": [
+        [
+          0,
+          0
+        ],
+        [
+          80
+        ]
+      ]
+    },
+    "aqe-true-1-salted": {
+      "ms": 124.471944,
+      "jobs": 3,
+      "tasks": 4,
+      "written_bytes": 10691,
+      "written_records": 680,
+      "read_bytes": 10691,
+      "memory_spill": 0,
+      "disk_spill": 0,
+      "read_records_by_stage_and_task": [
+        [
+          0,
+          0
+        ],
+        [
+          640
+        ],
+        [
+          40
+        ]
+      ]
+    },
+    "aqe-true-2-salted": {
+      "ms": 151.824511,
+      "jobs": 3,
+      "tasks": 4,
+      "written_bytes": 10691,
+      "written_records": 680,
+      "read_bytes": 10691,
+      "memory_spill": 0,
+      "disk_spill": 0,
+      "read_records_by_stage_and_task": [
+        [
+          0,
+          0
+        ],
+        [
+          640
+        ],
+        [
+          40
+        ]
+      ]
+    },
+    "aqe-true-2-direct": {
+      "ms": 89.790986,
+      "jobs": 2,
+      "tasks": 3,
+      "written_bytes": 1663,
+      "written_records": 80,
+      "read_bytes": 1663,
+      "memory_spill": 0,
+      "disk_spill": 0,
+      "read_records_by_stage_and_task": [
+        [
+          0,
+          0
+        ],
+        [
+          80
+        ]
+      ]
+    },
+    "aqe-true-3-direct": {
+      "ms": 90.121034,
+      "jobs": 2,
+      "tasks": 3,
+      "written_bytes": 1663,
+      "written_records": 80,
+      "read_bytes": 1663,
+      "memory_spill": 0,
+      "disk_spill": 0,
+      "read_records_by_stage_and_task": [
+        [
+          0,
+          0
+        ],
+        [
+          80
+        ]
+      ]
+    },
+    "aqe-true-3-salted": {
+      "ms": 109.432303,
+      "jobs": 3,
+      "tasks": 4,
+      "written_bytes": 10691,
+      "written_records": 680,
+      "read_bytes": 10691,
+      "memory_spill": 0,
+      "disk_spill": 0,
+      "read_records_by_stage_and_task": [
+        [
+          0,
+          0
+        ],
+        [
+          640
+        ],
+        [
+          40
+        ]
+      ]
+    },
+    "aqe-true-4-salted": {
+      "ms": 121.541072,
+      "jobs": 3,
+      "tasks": 4,
+      "written_bytes": 10691,
+      "written_records": 680,
+      "read_bytes": 10691,
+      "memory_spill": 0,
+      "disk_spill": 0,
+      "read_records_by_stage_and_task": [
+        [
+          0,
+          0
+        ],
+        [
+          640
+        ],
+        [
+          40
+        ]
+      ]
+    },
+    "aqe-true-4-direct": {
+      "ms": 147.565503,
+      "jobs": 2,
+      "tasks": 3,
+      "written_bytes": 1663,
+      "written_records": 80,
+      "read_bytes": 1663,
+      "memory_spill": 0,
+      "disk_spill": 0,
+      "read_records_by_stage_and_task": [
+        [
+          0,
+          0
+        ],
+        [
+          80
+        ]
+      ]
+    }
+  },
+  "spark": "4.0.1",
+  "rows": 10889,
+  "hot": 6548,
+  "raw_hash_rows": {
+    "direct": [
+      1175,
+      7913,
+      638,
+      1163
+    ],
+    "salted": [
+      5072,
+      1955,
+      952,
+      2910
+    ]
+  },
+  "false": {
+    "keys": 40,
+    "net": 10674,
+    "median_ms": {
+      "direct": 104.76590250000001,
+      "salted": 197.541415
+    }
+  },
+  "true": {
+    "keys": 40,
+    "net": 10674,
+    "median_ms": {
+      "direct": 91.198122,
+      "salted": 123.006508
+    }
+  }
+}

@@ -1,0 +1,140 @@
+== Physical Plan ==
+AdaptiveSparkPlan (22)
++- == Final Plan ==
+   ResultQueryStage (14)
+   +- * HashAggregate (13)
+      +- AQEShuffleRead (12)
+         +- ShuffleQueryStage (11), Statistics(sizeInBytes=1280.0 B, rowCount=40)
+            +- Exchange (10)
+               +- * HashAggregate (9)
+                  +- * HashAggregate (8)
+                     +- AQEShuffleRead (7)
+                        +- ShuffleQueryStage (6), Statistics(sizeInBytes=25.0 KiB, rowCount=640)
+                           +- Exchange (5)
+                              +- * HashAggregate (4)
+                                 +- * Project (3)
+                                    +- * ColumnarToRow (2)
+                                       +- Scan parquet  (1)
++- == Initial Plan ==
+   HashAggregate (21)
+   +- Exchange (20)
+      +- HashAggregate (19)
+         +- HashAggregate (18)
+            +- Exchange (17)
+               +- HashAggregate (16)
+                  +- Project (15)
+                     +- Scan parquet  (1)
+
+
+(1) Scan parquet
+Output [3]: [event_id#0, sku#1, delta#8L]
+Batched: true
+Location: InMemoryFileIndex [file:<snapshot>/legs]
+ReadSchema: struct<event_id:string,sku:string,delta:bigint>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [3]: [event_id#0, sku#1, delta#8L]
+
+(3) Project [codegen id : 1]
+Output [3]: [sku#1, delta#8L, pmod(xxhash64(event_id#0, 42), 8) AS salt#421L]
+Input [3]: [event_id#0, sku#1, delta#8L]
+
+(4) HashAggregate [codegen id : 1]
+Input [3]: [sku#1, delta#8L, salt#421L]
+Keys [2]: [sku#1, salt#421L]
+Functions [1]: [partial_sum(delta#8L)]
+Aggregate Attributes [1]: [sum#435L]
+Results [3]: [sku#1, salt#421L, sum#436L]
+
+(5) Exchange
+Input [3]: [sku#1, salt#421L, sum#436L]
+Arguments: hashpartitioning(sku#1, salt#421L, 4), ENSURE_REQUIREMENTS, [plan_id=2241]
+
+(6) ShuffleQueryStage
+Output [3]: [sku#1, salt#421L, sum#436L]
+Arguments: 0
+
+(7) AQEShuffleRead
+Input [3]: [sku#1, salt#421L, sum#436L]
+Arguments: coalesced
+
+(8) HashAggregate [codegen id : 2]
+Input [3]: [sku#1, salt#421L, sum#436L]
+Keys [2]: [sku#1, salt#421L]
+Functions [1]: [sum(delta#8L)]
+Aggregate Attributes [1]: [sum(delta#8L)#427L]
+Results [2]: [sku#1, sum(delta#8L)#427L AS subtotal#422L]
+
+(9) HashAggregate [codegen id : 2]
+Input [2]: [sku#1, subtotal#422L]
+Keys [1]: [sku#1]
+Functions [1]: [partial_sum(subtotal#422L)]
+Aggregate Attributes [1]: [sum#433L]
+Results [2]: [sku#1, sum#434L]
+
+(10) Exchange
+Input [2]: [sku#1, sum#434L]
+Arguments: hashpartitioning(sku#1, 4), ENSURE_REQUIREMENTS, [plan_id=2278]
+
+(11) ShuffleQueryStage
+Output [2]: [sku#1, sum#434L]
+Arguments: 1
+
+(12) AQEShuffleRead
+Input [2]: [sku#1, sum#434L]
+Arguments: coalesced
+
+(13) HashAggregate [codegen id : 3]
+Input [2]: [sku#1, sum#434L]
+Keys [1]: [sku#1]
+Functions [1]: [sum(subtotal#422L)]
+Aggregate Attributes [1]: [sum(subtotal#422L)#432L]
+Results [2]: [sku#1, sum(subtotal#422L)#432L AS net#428L]
+
+(14) ResultQueryStage
+Output [2]: [sku#1, net#428L]
+Arguments: 2
+
+(15) Project
+Output [3]: [sku#1, delta#8L, pmod(xxhash64(event_id#0, 42), 8) AS salt#421L]
+Input [3]: [event_id#0, sku#1, delta#8L]
+
+(16) HashAggregate
+Input [3]: [sku#1, delta#8L, salt#421L]
+Keys [2]: [sku#1, salt#421L]
+Functions [1]: [partial_sum(delta#8L)]
+Aggregate Attributes [1]: [sum#435L]
+Results [3]: [sku#1, salt#421L, sum#436L]
+
+(17) Exchange
+Input [3]: [sku#1, salt#421L, sum#436L]
+Arguments: hashpartitioning(sku#1, salt#421L, 4), ENSURE_REQUIREMENTS, [plan_id=2213]
+
+(18) HashAggregate
+Input [3]: [sku#1, salt#421L, sum#436L]
+Keys [2]: [sku#1, salt#421L]
+Functions [1]: [sum(delta#8L)]
+Aggregate Attributes [1]: [sum(delta#8L)#427L]
+Results [2]: [sku#1, sum(delta#8L)#427L AS subtotal#422L]
+
+(19) HashAggregate
+Input [2]: [sku#1, subtotal#422L]
+Keys [1]: [sku#1]
+Functions [1]: [partial_sum(subtotal#422L)]
+Aggregate Attributes [1]: [sum#433L]
+Results [2]: [sku#1, sum#434L]
+
+(20) Exchange
+Input [2]: [sku#1, sum#434L]
+Arguments: hashpartitioning(sku#1, 4), ENSURE_REQUIREMENTS, [plan_id=2217]
+
+(21) HashAggregate
+Input [2]: [sku#1, sum#434L]
+Keys [1]: [sku#1]
+Functions [1]: [sum(subtotal#422L)]
+Aggregate Attributes [1]: [sum(subtotal#422L)#432L]
+Results [2]: [sku#1, sum(subtotal#422L)#432L AS net#428L]
+
+(22) AdaptiveSparkPlan
+Output [2]: [sku#1, net#428L]
+Arguments: isFinalPlan=true

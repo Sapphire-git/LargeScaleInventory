@@ -1,0 +1,60 @@
+== Physical Plan ==
+* HashAggregate (9)
++- Exchange (8)
+   +- * HashAggregate (7)
+      +- * HashAggregate (6)
+         +- Exchange (5)
+            +- * HashAggregate (4)
+               +- * Project (3)
+                  +- * ColumnarToRow (2)
+                     +- Scan parquet  (1)
+
+
+(1) Scan parquet
+Output [3]: [event_id#0, sku#1, delta#8L]
+Batched: true
+Location: InMemoryFileIndex [file:<snapshot>/legs]
+ReadSchema: struct<event_id:string,sku:string,delta:bigint>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [3]: [event_id#0, sku#1, delta#8L]
+
+(3) Project [codegen id : 1]
+Output [3]: [sku#1, delta#8L, pmod(xxhash64(event_id#0, 42), 8) AS salt#171L]
+Input [3]: [event_id#0, sku#1, delta#8L]
+
+(4) HashAggregate [codegen id : 1]
+Input [3]: [sku#1, delta#8L, salt#171L]
+Keys [2]: [sku#1, salt#171L]
+Functions [1]: [partial_sum(delta#8L)]
+Aggregate Attributes [1]: [sum#185L]
+Results [3]: [sku#1, salt#171L, sum#186L]
+
+(5) Exchange
+Input [3]: [sku#1, salt#171L, sum#186L]
+Arguments: hashpartitioning(sku#1, salt#171L, 4), ENSURE_REQUIREMENTS, [plan_id=769]
+
+(6) HashAggregate [codegen id : 2]
+Input [3]: [sku#1, salt#171L, sum#186L]
+Keys [2]: [sku#1, salt#171L]
+Functions [1]: [sum(delta#8L)]
+Aggregate Attributes [1]: [sum(delta#8L)#177L]
+Results [2]: [sku#1, sum(delta#8L)#177L AS subtotal#172L]
+
+(7) HashAggregate [codegen id : 2]
+Input [2]: [sku#1, subtotal#172L]
+Keys [1]: [sku#1]
+Functions [1]: [partial_sum(subtotal#172L)]
+Aggregate Attributes [1]: [sum#183L]
+Results [2]: [sku#1, sum#184L]
+
+(8) Exchange
+Input [2]: [sku#1, sum#184L]
+Arguments: hashpartitioning(sku#1, 4), ENSURE_REQUIREMENTS, [plan_id=774]
+
+(9) HashAggregate [codegen id : 3]
+Input [2]: [sku#1, sum#184L]
+Keys [1]: [sku#1]
+Functions [1]: [sum(subtotal#172L)]
+Aggregate Attributes [1]: [sum(subtotal#172L)#182L]
+Results [2]: [sku#1, sum(subtotal#172L)#182L AS net#178L]
