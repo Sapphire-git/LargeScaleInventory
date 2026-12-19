@@ -75,3 +75,22 @@ Construct transfer legs with a single array expansion, then match every leg back
 A site with no movement still owns its stock. Aggregate signed legs by event date, SKU and warehouse, then join to the eligible pairs crossed with the requested UTC dates. A grid of all products and warehouses would invent ineligible pairs when an assortment becomes sparse. Carry pre-range history into the first opening without including it in the interval's activity. Bound the local calendar to 366 days and two million fact rows per request. These are conservative application limits and have not been benchmarked.
 
 Use independent per-key and per-day reconciliation before publishing. A lost debit can cancel a lost credit in a network total. The [Gold guide](GOLD.md) covers the independent tests and analyst views. Each of the three tiny histories is rebuilt from the selected Bronze occurrences. This gives a reference for subsequent incremental equivalence tests. Do not infer incremental safety from full recalculations alone.
+
+## 09 · Switch the batch ledger and balances together
+
+A ledger updated before its data can make an interrupted batch appear complete. Updating the data first can count a retry twice. Store the ledger, source identity, quality metrics, decisions, signed movements and daily facts under the same version. A single local pointer selects them together. Use an advisory writer lock, validate every file and require the expected current ID when restoring the parent.
+
+```mermaid
+flowchart TD
+    A["Lock writer and verify source"] --> B{"Batch in ledger?"}
+    B -->|Yes| C["Keep current version"]
+    B -->|No| D["Reclassify affected IDs"]
+    D --> E["Find added and removed postings"]
+    E --> F["Refresh affected daily balances"]
+    F --> G{"Staged checks pass?"}
+    G -->|No| H["Keep last good pointer"]
+    G -->|Yes| I["Seal version and replace pointer"]
+    I --> J["Readers see ledger and data together"]
+```
+
+The [history workflow](HISTORY.md) reuses decisions for unchanged IDs and daily facts outside the affected range. It still validates the full history and writes complete local versions. This deliberate storage cost supports audit and rollback. Partition-level updates and concurrent distributed writes would require a different publication design.

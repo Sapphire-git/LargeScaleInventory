@@ -29,7 +29,7 @@ python scripts/gold.py data/bronze/tiny --start 2026-01-01 --end 2026-01-02 --ba
 | Base and replay | (5, 2) | (5, 3) | 5 |
 | All, including late sale | (4, 2) | (4, 3) | 6 |
 
-These are three full recalculations. Passing only the late batch would discard history. Incremental state, version pointers, backfills and rollback remain separate checks.
+These are three full recalculations. Passing only the late batch would discard history. Use [versioned history](HISTORY.md) to apply the next batch without discarding the prior ledger, backfill a date range and restore a parent version.
 
 ## Inside the fact table
 
