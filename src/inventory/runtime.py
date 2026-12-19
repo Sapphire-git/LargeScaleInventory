@@ -18,11 +18,11 @@ def settings(path=CONFIG):
     return config
 
 
-def local_session():
+def local_session(*, event_log=None):
     from pyspark.sql import SparkSession
 
     options = settings()
-    return (
+    builder = (
         SparkSession.builder.master(options["master"])
         .appName("InventoryLocal")
         .config("spark.sql.session.timeZone", options["timezone"])
@@ -31,5 +31,10 @@ def local_session():
         .config("spark.ui.enabled", "false")
         .config("spark.driver.host", "127.0.0.1")
         .config("spark.driver.bindAddress", "127.0.0.1")
-        .getOrCreate()
     )
+    if event_log is not None:
+        builder = (builder.config("spark.eventLog.enabled", "true")
+                   .config("spark.eventLog.dir", Path(event_log).resolve().as_uri())
+                   .config("spark.eventLog.compress", "false")
+                   .config("spark.eventLog.rolling.enabled", "false"))
+    return builder.getOrCreate()
